@@ -1,10 +1,9 @@
 import { Navigate } from 'react-router-dom';
 import type { ReactNode } from 'react';
 import { useEffect, useState } from 'react';
-
-import Loading from '../components/Loading';
-import useUserStore from '../store/useUserStore';
-import { validateToken } from '../services/auth.service';
+import useUserStore from '@/store/useUserStore';
+import { validateToken } from '@/services/auth.service';
+import Loading from '@/components/Loading';
 
 export function ProtectedRoute({ children }: { children: ReactNode }) {
   const token = useUserStore((s) => s.token);
@@ -13,7 +12,7 @@ export function ProtectedRoute({ children }: { children: ReactNode }) {
   useEffect(() => {
     async function validate() {
       const response = await validateToken();
-      if (response.success && response.data) setIsValid(response.data.valid);
+      if (response.success && response.data?.valid) setIsValid(response.data.valid);
       else {
         useUserStore.getState().logout();
         setIsValid(false);

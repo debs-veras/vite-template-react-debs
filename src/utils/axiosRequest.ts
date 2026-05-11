@@ -1,7 +1,8 @@
-import getAxios from '../configAxios';
+import getAxios from '@/configAxios';
+import axios, { AxiosError } from 'axios';
 import type { TypeOptions } from 'react-toastify';
 
-export type ApiResponse<T = unknown> = {
+export type ApiResponse<T> = {
   success: boolean;
   message: string;
   data?: T;
@@ -10,24 +11,25 @@ export type ApiResponse<T = unknown> = {
 };
 
 function handleError(err: unknown): ApiResponse<never> {
-  let message = 'Erro na requisição';
-  let error: unknown = err;
-
-  if (typeof err === 'object' && err !== null) {
-    const maybeAxios = err as {
-      response?: { data?: { message?: string; error?: unknown } };
+  if (axios.isAxiosError(err)) {
+    const axiosError = err as AxiosError<{ message?: string; error?: unknown; }>;
+    return {
+      success: false,
+      message: axiosError.response?.data?.message ?? 'Erro na requisição',
+      error: axiosError.response?.data?.error ?? err,
+      type: 'error',
     };
-    message = maybeAxios?.response?.data?.message ?? message;
-    error = maybeAxios?.response?.data?.error ?? err;
   }
 
-  return { success: false, message, error, type: 'error' };
+  return {
+    success: false,
+    message: 'Erro inesperado',
+    error: err,
+    type: 'error',
+  };
 }
 
-export async function postRequest<T = unknown>(
-  url: string,
-  body: unknown
-): Promise<ApiResponse<T>> {
+export async function postRequest<T>(url: string, body: unknown): Promise<ApiResponse<T>> {
   const axios = getAxios();
   try {
     const { data } = await axios.post<ApiResponse<T>>(url, body);
@@ -37,9 +39,7 @@ export async function postRequest<T = unknown>(
   }
 }
 
-export async function getRequest<T = unknown>(
-  url: string
-): Promise<ApiResponse<T>> {
+export async function getRequest<T>(url: string): Promise<ApiResponse<T>> {
   const axios = getAxios();
   try {
     const { data } = await axios.get<ApiResponse<T>>(url);
@@ -49,10 +49,7 @@ export async function getRequest<T = unknown>(
   }
 }
 
-export async function deleteRequest<T = unknown>(
-  url: string,
-  body?: unknown
-): Promise<ApiResponse<T>> {
+export async function deleteRequest<T>( url: string, body?: unknown): Promise<ApiResponse<T>> {
   const axios = getAxios();
   try {
     const { data } = await axios.delete<ApiResponse<T>>(url, { data: body });
@@ -62,10 +59,7 @@ export async function deleteRequest<T = unknown>(
   }
 }
 
-export async function putRequest<T = unknown>(
-  url: string,
-  body: unknown
-): Promise<ApiResponse<T>> {
+export async function putRequest<T>( url: string, body: unknown ): Promise<ApiResponse<T>> {
   const axios = getAxios();
   try {
     const { data } = await axios.put<ApiResponse<T>>(url, body);
@@ -75,10 +69,7 @@ export async function putRequest<T = unknown>(
   }
 }
 
-export async function patchRequest<T = unknown>(
-  url: string,
-  body?: unknown
-): Promise<ApiResponse<T>> {
+export async function patchRequest<T = unknown>( url: string, body?: unknown ): Promise<ApiResponse<T>> {
   const axios = getAxios();
   try {
     const { data } = await axios.patch<ApiResponse<T>>(url, body);

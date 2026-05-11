@@ -1,7 +1,7 @@
+import Loading from '@/components/Loading';
 import React, { lazy, Suspense } from 'react';
 import { Outlet, RouterProvider, createBrowserRouter } from 'react-router-dom';
 // import { ProtectedRoute, RoleProtectedRoute } from "./ProtectedRoute";
-import Loading from '../components/Loading';
 
 const Home = lazy(() => import('../pages/Home'));
 
